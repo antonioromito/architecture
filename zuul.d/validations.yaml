@@ -1,8 +1,37 @@
 - job:
     files:
+    - automation/mocks/bgp-l3-xl.yaml
+    - examples/dt/bgp-l3-xl/control-plane
+    - examples/dt/bgp-l3-xl/control-plane/networking
+    - examples/dt/bgp-l3-xl/control-plane/networking/nncp
+    - examples/dt/bgp-l3-xl/edpm/computes/r0
+    - examples/dt/bgp-l3-xl/edpm/computes/r1
+    - examples/dt/bgp-l3-xl/edpm/computes/r2
+    - examples/dt/bgp-l3-xl/edpm/deployment
+    - examples/dt/bgp-l3-xl/edpm/networkers/r0
+    - examples/dt/bgp-l3-xl/edpm/networkers/r1
+    - examples/dt/bgp-l3-xl/edpm/networkers/r2
+    - lib
+    name: rhoso-architecture-validate-bgp-l3-xl
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: bgp-l3-xl
+- job:
+    files:
+    - automation/mocks/bgp-l3-xl-adoption.yaml
+    - examples/dt/bgp-l3-xl/control-plane/networking
+    - examples/dt/bgp-l3-xl/control-plane/networking/nncp
+    - lib
+    name: rhoso-architecture-validate-bgp-l3-xl-adoption
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: bgp-l3-xl-adoption
+- job:
+    files:
     - automation/mocks/bgp_dt01.yaml
     - examples/dt/bgp_dt01/control-plane
-    - examples/dt/bgp_dt01/control-plane/nncp
+    - examples/dt/bgp_dt01/control-plane/networking
+    - examples/dt/bgp_dt01/control-plane/networking/nncp
     - examples/dt/bgp_dt01/edpm/computes/r0
     - examples/dt/bgp_dt01/edpm/computes/r1
     - examples/dt/bgp_dt01/edpm/computes/r2
@@ -15,6 +44,42 @@
     parent: rhoso-architecture-base-job
     vars:
       cifmw_architecture_scenario: bgp_dt01
+- job:
+    files:
+    - automation/mocks/bgp_dt02.yaml
+    - examples/dt/bgp_dt02/control-plane
+    - examples/dt/bgp_dt02/control-plane/networking
+    - examples/dt/bgp_dt02/control-plane/networking/nncp
+    - examples/dt/bgp_dt02/edpm/computes/r0
+    - examples/dt/bgp_dt02/edpm/computes/r1
+    - examples/dt/bgp_dt02/edpm/computes/r2
+    - examples/dt/bgp_dt02/edpm/deployment
+    - examples/dt/bgp_dt02/edpm/networkers/r0
+    - examples/dt/bgp_dt02/edpm/networkers/r1
+    - examples/dt/bgp_dt02/edpm/networkers/r2
+    - lib
+    name: rhoso-architecture-validate-bgp_dt02
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: bgp_dt02
+- job:
+    files:
+    - automation/mocks/bgp_dt04_ipv6.yaml
+    - examples/dt/bgp_dt04_ipv6/control-plane
+    - examples/dt/bgp_dt04_ipv6/control-plane/networking
+    - examples/dt/bgp_dt04_ipv6/control-plane/networking/nncp
+    - examples/dt/bgp_dt04_ipv6/edpm/computes/r0
+    - examples/dt/bgp_dt04_ipv6/edpm/computes/r1
+    - examples/dt/bgp_dt04_ipv6/edpm/computes/r2
+    - examples/dt/bgp_dt04_ipv6/edpm/deployment
+    - examples/dt/bgp_dt04_ipv6/edpm/networkers/r0
+    - examples/dt/bgp_dt04_ipv6/edpm/networkers/r1
+    - examples/dt/bgp_dt04_ipv6/edpm/networkers/r2
+    - lib
+    name: rhoso-architecture-validate-bgp_dt04_ipv6
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: bgp_dt04_ipv6
 - job:
     files:
     - automation/mocks/bmo01.yaml
@@ -37,13 +102,47 @@
     - automation/net-env/dcn.yaml
     - dt/dcn
     - examples/dt/dcn/control-plane
-    - examples/dt/dcn/control-plane/nncp
+    - examples/dt/dcn/control-plane/networking
+    - examples/dt/dcn/control-plane/networking/nncp
     - lib
     name: rhoso-architecture-validate-dcn
     parent: rhoso-architecture-base-job
     vars:
       cifmw_architecture_scenario: dcn
       cifmw_networking_env_def_file: automation/net-env/dcn.yaml
+- job:
+    files:
+    - automation/net-env/dt-sharded.yaml
+    - dt/dt-sharded
+    - examples/dt/dt-sharded
+    - examples/dt/dt-sharded/control-plane
+    - examples/dt/dt-sharded/control-plane/networking
+    - examples/dt/dt-sharded/control-plane/networking/nncp
+    - lib
+    name: rhoso-architecture-validate-dt-sharded
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: dt-sharded
+      cifmw_networking_env_def_file: automation/net-env/dt-sharded.yaml
+- job:
+    files:
+    - automation/mocks/dz-storage.yaml
+    - examples/dt/dz-storage/control-plane
+    - examples/dt/dz-storage/control-plane/networking
+    - examples/dt/dz-storage/control-plane/networking/nncp
+    - examples/dt/dz-storage/edpm/computes/r0
+    - examples/dt/dz-storage/edpm/computes/r1
+    - examples/dt/dz-storage/edpm/computes/r2
+    - examples/dt/dz-storage/edpm/deployment
+    - examples/dt/dz-storage/edpm/networkers/r0
+    - examples/dt/dz-storage/edpm/networkers/r1
+    - examples/dt/dz-storage/edpm/networkers/r2
+    - examples/dt/dz-storage/topology
+    - lib
+    name: rhoso-architecture-validate-dz-storage
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: dz-storage
 - job:
     files:
     - examples/va/hci
@@ -68,6 +167,63 @@
     parent: rhoso-architecture-base-job
     vars:
       cifmw_architecture_scenario: hci-adoption
+- job:
+    files:
+    - examples/va/hci
+    - examples/va/hci-ironic/edpm-pre-ceph/nodeset
+    - examples/va/hci/control-plane
+    - examples/va/hci/control-plane/networking
+    - examples/va/hci/control-plane/networking/nncp
+    - examples/va/hci/deployment
+    - examples/va/hci/edpm-pre-ceph/deployment
+    - lib
+    - va/hci-ironic
+    name: rhoso-architecture-validate-hci-ironic
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: hci-ironic
+- job:
+    files:
+    - automation/net-env/multi-namespace.yaml
+    - examples/va/multi-namespace/control-plane
+    - examples/va/multi-namespace/control-plane/networking
+    - examples/va/multi-namespace/control-plane/networking/nncp
+    - examples/va/multi-namespace/control-plane2
+    - examples/va/multi-namespace/control-plane2/networking
+    - examples/va/multi-namespace/control-plane2/networking/nncp
+    - examples/va/multi-namespace/edpm
+    - examples/va/multi-namespace/edpm/nodeset
+    - examples/va/multi-namespace/edpm2
+    - examples/va/multi-namespace/edpm2/nodeset
+    - examples/va/multi-namespace/namespace
+    - lib
+    - va/multi-namespace
+    name: rhoso-architecture-validate-multi-namespace
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: multi-namespace
+      cifmw_networking_env_def_file: automation/net-env/multi-namespace.yaml
+- job:
+    files:
+    - automation/net-env/multi-namespace-skmo.yaml
+    - examples/va/multi-namespace-skmo/control-plane
+    - examples/va/multi-namespace-skmo/control-plane/networking
+    - examples/va/multi-namespace-skmo/control-plane/networking/nncp
+    - examples/va/multi-namespace-skmo/control-plane2
+    - examples/va/multi-namespace-skmo/control-plane2/networking
+    - examples/va/multi-namespace-skmo/control-plane2/networking/nncp
+    - examples/va/multi-namespace-skmo/edpm/nodeset
+    - examples/va/multi-namespace-skmo/edpm2/nodeset
+    - examples/va/multi-namespace/edpm
+    - examples/va/multi-namespace/edpm2
+    - examples/va/multi-namespace/namespace
+    - lib
+    - va/multi-namespace-skmo
+    name: rhoso-architecture-validate-multi-namespace-skmo
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: multi-namespace-skmo
+      cifmw_networking_env_def_file: automation/net-env/multi-namespace-skmo.yaml
 - job:
     files:
     - examples/va/nfv/ovs-dpdk-sriov/nncp
@@ -102,6 +258,130 @@
     parent: rhoso-architecture-base-job
     vars:
       cifmw_architecture_scenario: nova-three-cells
+- job:
+    files:
+    - examples/dt/nova/nova01alpha
+    - examples/dt/nova/nova01alpha/edpm-post-driver/deployment
+    - examples/dt/nova/nova01alpha/edpm/deployment
+    - examples/dt/nova/nova01alpha/edpm/nodeset
+    - examples/dt/nova/nova01alpha/nncp
+    - lib
+    name: rhoso-architecture-validate-nova01alpha
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: nova01alpha
+- job:
+    files:
+    - examples/dt/nova/nova02beta
+    - examples/dt/nova/nova02beta/edpm-deploy-provider/dataplaneservice
+    - examples/dt/nova/nova02beta/edpm-deploy-provider/deployment
+    - examples/dt/nova/nova02beta/edpm-post-driver/deployment
+    - examples/dt/nova/nova02beta/edpm/deployment
+    - examples/dt/nova/nova02beta/edpm/nodeset
+    - examples/dt/nova/nova02beta/edpm/nodeset2
+    - examples/dt/nova/nova02beta/networking
+    - examples/dt/nova/nova02beta/networking/nncp
+    - lib
+    name: rhoso-architecture-validate-nova02beta
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: nova02beta
+- job:
+    files:
+    - examples/dt/nova/nova03gamma/
+    - examples/dt/nova/nova03gamma/edpm/deployment
+    - examples/dt/nova/nova03gamma/edpm/nodeset
+    - examples/dt/nova/nova03gamma/networking
+    - examples/dt/nova/nova03gamma/networking/nncp/
+    - lib
+    name: rhoso-architecture-validate-nova03gamma
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: nova03gamma
+- job:
+    files:
+    - automation/mocks/nova04delta.yaml
+    - automation/net-env/nova04delta.yaml
+    - examples/dt/nova/nova04delta/control-plane
+    - examples/dt/nova/nova04delta/control-plane/networking
+    - examples/dt/nova/nova04delta/control-plane/networking/dns
+    - examples/dt/nova/nova04delta/control-plane/networking/nncp
+    - examples/dt/nova/nova04delta/edpm/baremetalhosts
+    - examples/dt/nova/nova04delta/edpm/deployment
+    - examples/dt/nova/nova04delta/edpm/nodeset
+    - lib
+    name: rhoso-architecture-validate-nova04delta
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: nova04delta
+      cifmw_networking_env_def_file: automation/net-env/nova04delta.yaml
+- job:
+    files:
+    - examples/dt/nova/nova04delta/control-plane/networking
+    - examples/dt/nova/nova04delta/control-plane/networking/nncp
+    - lib
+    name: rhoso-architecture-validate-nova04delta-adoption
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: nova04delta-adoption
+- job:
+    files:
+    - automation/mocks/nova05epsilon.yaml
+    - automation/net-env/nova05epsilon.yaml
+    - examples/dt/nova/nova05epsilon
+    - examples/dt/nova/nova05epsilon/control-plane
+    - examples/dt/nova/nova05epsilon/control-plane-post-ceph
+    - examples/dt/nova/nova05epsilon/control-plane/networking
+    - examples/dt/nova/nova05epsilon/control-plane/networking/dns
+    - examples/dt/nova/nova05epsilon/control-plane/networking/nncp
+    - examples/dt/nova/nova05epsilon/deployment
+    - examples/dt/nova/nova05epsilon/edpm-pre-ceph/deployment
+    - examples/dt/nova/nova05epsilon/edpm-pre-ceph/nodeset
+    - examples/dt/nova/nova05epsilon/edpm/baremetalhosts
+    - lib
+    name: rhoso-architecture-validate-nova05epsilon
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: nova05epsilon
+      cifmw_networking_env_def_file: automation/net-env/nova05epsilon.yaml
+- job:
+    files:
+    - examples/va/nvidia-mdev/control-plane
+    - examples/va/nvidia-mdev/control-plane/nncp
+    - examples/va/nvidia-mdev/edpm-post-driver/deployment
+    - examples/va/nvidia-mdev/edpm-post-driver/nodeset
+    - examples/va/nvidia-mdev/edpm/deployment
+    - examples/va/nvidia-mdev/edpm/nodeset
+    - lib
+    - va/nvidia-mdev
+    name: rhoso-architecture-validate-nvidia-mdev
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: nvidia-mdev
+- job:
+    files:
+    - automation/net-env/nvidia-vfio-passthrough.yaml
+    - examples/va/nvidia-vfio-passthrough/control-plane
+    - examples/va/nvidia-vfio-passthrough/control-plane/networking
+    - examples/va/nvidia-vfio-passthrough/control-plane/networking/nncp
+    - examples/va/nvidia-vfio-passthrough/edpm/deployment
+    - examples/va/nvidia-vfio-passthrough/edpm/nodeset
+    - lib
+    - va/nvidia-vfio-passthrough
+    name: rhoso-architecture-validate-nvidia-vfio-passthrough
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: nvidia-vfio-passthrough
+      cifmw_networking_env_def_file: automation/net-env/nvidia-vfio-passthrough.yaml
+- job:
+    files:
+    - examples/va/nvidia-vfio-passthrough/control-plane/networking
+    - examples/va/nvidia-vfio-passthrough/control-plane/networking/nncp
+    - lib
+    name: rhoso-architecture-validate-nvidia-vfio-passthrough-adoption
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: nvidia-vfio-passthrough-adoption
 - job:
     files:
     - dt/osasinfra
@@ -168,12 +448,51 @@
       cifmw_architecture_scenario: ovs-dpdk-sriov-2nodesets
 - job:
     files:
+    - automation/mocks/ovs-dpdk-sriov-ipv6.yaml
+    - examples/va/nfv/ovs-dpdk-sriov-ipv6
+    - examples/va/nfv/ovs-dpdk-sriov-ipv6/nncp
+    - examples/va/nfv/ovs-dpdk-sriov/edpm/deployment
+    - examples/va/nfv/ovs-dpdk-sriov/edpm/nodeset
+    - lib
+    name: rhoso-architecture-validate-ovs-dpdk-sriov-ipv6
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: ovs-dpdk-sriov-ipv6
+- job:
+    files:
+    - automation/mocks/ovs-dpdk-sriov-ipv6-2nodesets.yaml
+    - examples/dt/nfv/nfv-ovs-dpdk-sriov-2nodesets/edpm/deployment
+    - examples/dt/nfv/nfv-ovs-dpdk-sriov-2nodesets/edpm/nodeset
+    - examples/dt/nfv/nfv-ovs-dpdk-sriov-2nodesets/edpm/nodeset2
+    - examples/dt/nfv/nfv-ovs-dpdk-sriov-ipv6-2nodesets
+    - examples/dt/nfv/nfv-ovs-dpdk-sriov-ipv6-2nodesets/nncp
+    - lib
+    name: rhoso-architecture-validate-ovs-dpdk-sriov-ipv6-2nodesets
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: ovs-dpdk-sriov-ipv6-2nodesets
+- job:
+    files:
+    - automation/mocks/ovs-dpdk-sriov-networker.yaml
+    - examples/dt/nfv/nfv-ovs-dpdk-sriov-networker
+    - examples/dt/nfv/nfv-ovs-dpdk-sriov-networker/edpm/computes
+    - examples/dt/nfv/nfv-ovs-dpdk-sriov-networker/edpm/deployment
+    - examples/dt/nfv/nfv-ovs-dpdk-sriov-networker/edpm/networkers
+    - examples/dt/nfv/nfv-ovs-dpdk-sriov-networker/nncp
+    - lib
+    name: rhoso-architecture-validate-ovs-dpdk-sriov-networker
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: ovs-dpdk-sriov-networker
+- job:
+    files:
     - automation/net-env/pidone.yaml
     - dt/pidone
-    - examples/dt/pidone
+    - examples/dt/pidone/control-plane
+    - examples/dt/pidone/control-plane/networking
+    - examples/dt/pidone/control-plane/networking/nncp
     - examples/dt/pidone/edpm/deployment
     - examples/dt/pidone/edpm/nodeset
-    - examples/dt/pidone/nncp
     - lib
     name: rhoso-architecture-validate-pidone
     parent: rhoso-architecture-base-job
@@ -226,13 +545,25 @@
     - dt/uni02beta
     - examples/dt/uni02beta
     - examples/dt/uni02beta/control-plane
-    - examples/dt/uni02beta/control-plane/nncp
+    - examples/dt/uni02beta/control-plane/networking
+    - examples/dt/uni02beta/control-plane/networking/nncp
     - lib
     name: rhoso-architecture-validate-uni02beta
     parent: rhoso-architecture-base-job
     vars:
       cifmw_architecture_scenario: uni02beta
       cifmw_networking_env_def_file: automation/net-env/uni02beta.yaml
+- job:
+    files:
+    - automation/net-env/uni02beta-adoption.yaml
+    - examples/dt/uni02beta/control-plane/networking
+    - examples/dt/uni02beta/control-plane/networking/nncp
+    - lib
+    name: rhoso-architecture-validate-uni02beta-adoption
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: uni02beta-adoption
+      cifmw_networking_env_def_file: automation/net-env/uni02beta-adoption.yaml
 - job:
     files:
     - automation/net-env/uni04delta.yaml
@@ -253,8 +584,8 @@
 - job:
     files:
     - automation/net-env/uni04delta-adoption.yaml
-    - examples/dt/uni04delta/control-plane/networking
-    - examples/dt/uni04delta/control-plane/networking/nncp
+    - examples/dt/uni04delta-adoption/control-plane/networking
+    - examples/dt/uni04delta-adoption/control-plane/networking/nncp
     - lib
     name: rhoso-architecture-validate-uni04delta-adoption
     parent: rhoso-architecture-base-job
@@ -268,7 +599,8 @@
     - dt/uni04delta-ipv6
     - examples/dt/uni04delta-ipv6
     - examples/dt/uni04delta-ipv6/control-plane
-    - examples/dt/uni04delta-ipv6/control-plane/nncp
+    - examples/dt/uni04delta-ipv6/control-plane/networking
+    - examples/dt/uni04delta-ipv6/control-plane/networking/nncp
     - examples/dt/uni04delta-ipv6/deployment
     - examples/dt/uni04delta-ipv6/edpm-pre-ceph
     - examples/dt/uni04delta-ipv6/edpm-pre-ceph/nodeset
@@ -278,6 +610,18 @@
     vars:
       cifmw_architecture_scenario: uni04delta-ipv6
       cifmw_networking_env_def_file: automation/net-env/uni04delta-ipv6.yaml
+- job:
+    files:
+    - automation/mocks/uni04delta-ipv6-adoption.yaml
+    - automation/net-env/uni04delta-ipv6-adoption.yaml
+    - examples/dt/uni04delta-ipv6/control-plane/networking
+    - examples/dt/uni04delta-ipv6/control-plane/networking/nncp
+    - lib
+    name: rhoso-architecture-validate-uni04delta-ipv6-adoption
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: uni04delta-ipv6-adoption
+      cifmw_networking_env_def_file: automation/net-env/uni04delta-ipv6-adoption.yaml
 - job:
     files:
     - automation/net-env/uni05epsilon.yaml
@@ -338,7 +682,8 @@
     - dt/uni07eta
     - examples/dt/uni07eta
     - examples/dt/uni07eta/control-plane
-    - examples/dt/uni07eta/control-plane/nncp
+    - examples/dt/uni07eta/control-plane/networking
+    - examples/dt/uni07eta/control-plane/networking/nncp
     - examples/dt/uni07eta/edpm
     - examples/dt/uni07eta/networker
     - examples/dt/uni07eta/networker/nodeset
@@ -348,3 +693,51 @@
     vars:
       cifmw_architecture_scenario: uni07eta
       cifmw_networking_env_def_file: automation/net-env/uni07eta.yaml
+- job:
+    files:
+    - examples/dt/uni07eta/control-plane/networking
+    - examples/dt/uni07eta/control-plane/networking/nncp
+    - lib
+    name: rhoso-architecture-validate-uni07eta-adoption
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: uni07eta-adoption
+- job:
+    files:
+    - automation/net-env/uni09iota.yaml
+    - dt/uni09iota
+    - examples/dt/uni09iota
+    - examples/dt/uni09iota/control-plane
+    - examples/dt/uni09iota/control-plane/networking
+    - examples/dt/uni09iota/control-plane/networking/nncp
+    - lib
+    name: rhoso-architecture-validate-uni09iota
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: uni09iota
+      cifmw_networking_env_def_file: automation/net-env/uni09iota.yaml
+- job:
+    files:
+    - examples/dt/uni09iota/control-plane/networking
+    - examples/dt/uni09iota/control-plane/networking/nncp
+    - lib
+    name: rhoso-architecture-validate-uni09iota-adoption
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: uni09iota-adoption
+- job:
+    files:
+    - automation/net-env/vhosts-compact.yaml
+    - dt/vhosts-compact
+    - examples/dt/vhosts-compact
+    - examples/dt/vhosts-compact/control-plane
+    - examples/dt/vhosts-compact/control-plane/nncp
+    - examples/dt/vhosts-compact/deployment
+    - examples/dt/vhosts-compact/edpm-pre-ceph/deployment
+    - examples/dt/vhosts-compact/edpm-pre-ceph/nodeset
+    - lib
+    name: rhoso-architecture-validate-vhosts-compact
+    parent: rhoso-architecture-base-job
+    vars:
+      cifmw_architecture_scenario: vhosts-compact
+      cifmw_networking_env_def_file: automation/net-env/vhosts-compact.yaml

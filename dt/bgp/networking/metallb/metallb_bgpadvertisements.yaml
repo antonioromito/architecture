@@ -1,0 +1,12 @@
+---
+apiVersion: metallb.io/v1beta1
+kind: BGPAdvertisement
+metadata:
+  name: bgpadvertisement
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - ctlplane
+    - internalapi
+    - storage
+  peers: []

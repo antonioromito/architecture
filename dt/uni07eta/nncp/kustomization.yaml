@@ -43,7 +43,7 @@ patches:
         path: /spec/desiredState/interfaces/-
         value:
           description: Octavia bridge
-          mtu: 1500
+          mtu: 9000
           name: octbr
           type: linux-bridge
           bridge:
@@ -76,7 +76,7 @@ patches:
         path: /spec/desiredState/interfaces/-
         value:
           description: Octavia bridge
-          mtu: 1500
+          mtu: 9000
           name: octbr
           type: linux-bridge
           bridge:
@@ -109,7 +109,7 @@ patches:
         path: /spec/desiredState/interfaces/-
         value:
           description: Octavia bridge
-          mtu: 1500
+          mtu: 9000
           name: octbr
           type: linux-bridge
           bridge:
@@ -118,11 +118,300 @@ patches:
                 enabled: false
             port:
               - name: octavia
+
+  - target:
+      kind: NodeNetworkConfigurationPolicy
+      name: master-0
+    patch: |-
+      - op: add
+        path: /spec/desiredState/interfaces/-
+        value:
+          description: Provider VLAN interface
+          name: ospbr-218
+          state: up
+          mtu: 9000
+          type: vlan
+          vlan:
+            base-iface: ospbr
+            id: _replaced_
+          ipv4:
+            enabled: false
+
+  - target:
+      kind: NodeNetworkConfigurationPolicy
+      name: master-1
+    patch: |-
+      - op: add
+        path: /spec/desiredState/interfaces/-
+        value:
+          description: Provider VLAN interface
+          name: ospbr-218
+          state: up
+          mtu: 9000
+          type: vlan
+          vlan:
+            base-iface: ospbr
+            id: _replaced_
+          ipv4:
+            enabled: false
+
+  - target:
+      kind: NodeNetworkConfigurationPolicy
+      name: master-2
+    patch: |-
+      - op: add
+        path: /spec/desiredState/interfaces/-
+        value:
+          description: Provider VLAN interface
+          name: ospbr-218
+          state: up
+          mtu: 9000
+          type: vlan
+          vlan:
+            base-iface: ospbr
+            id: _replaced_
+          ipv4:
+            enabled: false
+
+  - target:
+      kind: NodeNetworkConfigurationPolicy
+      name: master-0
+    patch: |-
+      - op: add
+        path: /spec/desiredState/interfaces/-
+        value:
+          description: Segment VLAN 100 interface
+          name: ospbr-100
+          state: up
+          type: vlan
+          vlan:
+            base-iface: ospbr
+            id: _replaced_
+          ipv4:
+            enabled: false
+
+  - target:
+      kind: NodeNetworkConfigurationPolicy
+      name: master-1
+    patch: |-
+      - op: add
+        path: /spec/desiredState/interfaces/-
+        value:
+          description: Segment VLAN 100 interface
+          name: ospbr-100
+          state: up
+          type: vlan
+          vlan:
+            base-iface: ospbr
+            id: _replaced_
+          ipv4:
+            enabled: false
+
+  - target:
+      kind: NodeNetworkConfigurationPolicy
+      name: master-2
+    patch: |-
+      - op: add
+        path: /spec/desiredState/interfaces/-
+        value:
+          description: Segment VLAN 100 interface
+          name: ospbr-100
+          state: up
+          type: vlan
+          vlan:
+            base-iface: ospbr
+            id: _replaced_
+          ipv4:
+            enabled: false
+
+  - target:
+      kind: NodeNetworkConfigurationPolicy
+      name: master-0
+    patch: |-
+      - op: add
+        path: /spec/desiredState/interfaces/-
+        value:
+          description: Segment VLAN 101 interface
+          name: ospbr-101
+          state: up
+          type: vlan
+          vlan:
+            base-iface: ospbr
+            id: _replaced_
+          ipv4:
+            enabled: false
+
+  - target:
+      kind: NodeNetworkConfigurationPolicy
+      name: master-1
+    patch: |-
+      - op: add
+        path: /spec/desiredState/interfaces/-
+        value:
+          description: Segment VLAN 101 interface
+          name: ospbr-101
+          state: up
+          type: vlan
+          vlan:
+            base-iface: ospbr
+            id: _replaced_
+          ipv4:
+            enabled: false
+
+  - target:
+      kind: NodeNetworkConfigurationPolicy
+      name: master-2
+    patch: |-
+      - op: add
+        path: /spec/desiredState/interfaces/-
+        value:
+          description: Segment VLAN 101 interface
+          name: ospbr-101
+          state: up
+          type: vlan
+          vlan:
+            base-iface: ospbr
+            id: _replaced_
+          ipv4:
+            enabled: false
 
 replacements:
   - source:
       kind: ConfigMap
       name: network-values
+      fieldPath: data.ospbr-218.vlan
+    targets:
+      - select:
+          kind: NodeNetworkConfigurationPolicy
+          name: master-0
+        fieldPaths:
+          - spec.desiredState.interfaces.[name=ospbr-218].vlan.id
+
+  - source:
+      kind: ConfigMap
+      name: network-values
+      fieldPath: data.ospbr-218.vlan
+    targets:
+      - select:
+          kind: NodeNetworkConfigurationPolicy
+          name: master-1
+        fieldPaths:
+          - spec.desiredState.interfaces.[name=ospbr-218].vlan.id
+
+
+  - source:
+      kind: ConfigMap
+      name: network-values
+      fieldPath: data.ospbr-218.vlan
+    targets:
+      - select:
+          kind: NodeNetworkConfigurationPolicy
+          name: master-2
+        fieldPaths:
+          - spec.desiredState.interfaces.[name=ospbr-218].vlan.id
+
+  - source:
+      kind: ConfigMap
+      name: network-values
+      fieldPath: data.ospbr-218.mtu
+    targets:
+      - select:
+          kind: NodeNetworkConfigurationPolicy
+          name: master-0
+        fieldPaths:
+          - spec.desiredState.interfaces.[name=ospbr-218].mtu
+
+  - source:
+      kind: ConfigMap
+      name: network-values
+      fieldPath: data.ospbr-218.mtu
+    targets:
+      - select:
+          kind: NodeNetworkConfigurationPolicy
+          name: master-1
+        fieldPaths:
+          - spec.desiredState.interfaces.[name=ospbr-218].mtu
+
+  - source:
+      kind: ConfigMap
+      name: network-values
+      fieldPath: data.ospbr-218.mtu
+    targets:
+      - select:
+          kind: NodeNetworkConfigurationPolicy
+          name: master-2
+        fieldPaths:
+          - spec.desiredState.interfaces.[name=ospbr-218].mtu
+
+  - source:
+      kind: ConfigMap
+      name: network-values
+      fieldPath: data.ospbr-100.vlan
+    targets:
+      - select:
+          kind: NodeNetworkConfigurationPolicy
+          name: master-0
+        fieldPaths:
+          - spec.desiredState.interfaces.[name=ospbr-100].vlan.id
+
+  - source:
+      kind: ConfigMap
+      name: network-values
+      fieldPath: data.ospbr-100.vlan
+    targets:
+      - select:
+          kind: NodeNetworkConfigurationPolicy
+          name: master-1
+        fieldPaths:
+          - spec.desiredState.interfaces.[name=ospbr-100].vlan.id
+
+  - source:
+      kind: ConfigMap
+      name: network-values
+      fieldPath: data.ospbr-100.vlan
+    targets:
+      - select:
+          kind: NodeNetworkConfigurationPolicy
+          name: master-2
+        fieldPaths:
+          - spec.desiredState.interfaces.[name=ospbr-100].vlan.id
+
+  - source:
+      kind: ConfigMap
+      name: network-values
+      fieldPath: data.ospbr-101.vlan
+    targets:
+      - select:
+          kind: NodeNetworkConfigurationPolicy
+          name: master-0
+        fieldPaths:
+          - spec.desiredState.interfaces.[name=ospbr-101].vlan.id
+
+  - source:
+      kind: ConfigMap
+      name: network-values
+      fieldPath: data.ospbr-101.vlan
+    targets:
+      - select:
+          kind: NodeNetworkConfigurationPolicy
+          name: master-1
+        fieldPaths:
+          - spec.desiredState.interfaces.[name=ospbr-101].vlan.id
+
+  - source:
+      kind: ConfigMap
+      name: network-values
+      fieldPath: data.ospbr-101.vlan
+    targets:
+      - select:
+          kind: NodeNetworkConfigurationPolicy
+          name: master-2
+        fieldPaths:
+          - spec.desiredState.interfaces.[name=ospbr-101].vlan.id
+
+  - source:
+      kind: ConfigMap
+      name: network-values
       fieldPath: data.octavia.base_iface
     targets:
       - select:
@@ -185,3 +474,14 @@ replacements:
           name: master-2
         fieldPaths:
           - spec.desiredState.interfaces.[name=octavia].vlan.id
+
+  - source:
+      kind: ConfigMap
+      name: network-values
+      fieldPath: data.octavia.net-attach-def
+    targets:
+      - select:
+          kind: NetworkAttachmentDefinition
+          name: octavia
+        fieldPaths:
+          - spec.config

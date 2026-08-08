@@ -72,7 +72,7 @@ data:
           ---
           {% set mtu_list = [ctlplane_mtu] %}
           {% for network in nodeset_networks %}
-          {{ mtu_list.append(lookup('vars', networks_lower[network] ~ '_mtu')) }}
+          {% set _ = mtu_list.append(lookup('vars', networks_lower[network] ~ '_mtu')) %}
           {%- endfor %}
           {% set min_viable_mtu = mtu_list | max %}
           network_config:
@@ -173,7 +173,20 @@ data:
         subnetName: subnet1
     nodes:
       edpm-compute-0:
+        ansible:
+          ansibleHost: 192.168.122.100
         hostName: edpm-compute-0
+        networks:
+          - defaultRoute: true
+            fixedIP: 192.168.122.100
+            name: ctlplane
+            subnetName: subnet1
+          - name: internalapi
+            subnetName: subnet1
+          - name: storage
+            subnetName: subnet1
+          - name: tenant
+            subnetName: subnet1
     services:
       - bootstrap
       - download-cache
@@ -187,7 +200,6 @@ data:
       - run-os
       - install-certs
       - ovn
-      - neutron-ovn-igmp
       - neutron-metadata
       - neutron-sriov
       - libvirt
@@ -221,8 +233,3 @@ data:
         [pci]
         device_spec = {"vendor_id":"8086", "product_id":"1572", "address": "0000:19:00.3", "physical_network":"sriov1", "trusted":"true"}
         device_spec = {"vendor_id":"8086", "product_id":"1572", "address": "0000:20:00.3", "physical_network":"sriov2", "trusted":"true"}
-  neutron:
-    igmp:
-      conf: |
-        [ovs]
-        igmp_snooping_enable = False

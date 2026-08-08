@@ -6,8 +6,14 @@ metadata:
   annotations:
     config.kubernetes.io/local-config: "true"
 data:
+  # --- Fields required by lib/control-plane ---
   preserveJobs: false
+  notificationsBus:
+    cluster: rabbitmq
+  tls:
+    caBundleSecretName: ""
 
+  # --- Below are VA/DT-specific data ---
   cinderBackup:
     customServiceConfig: |
       [DEFAULT]
@@ -35,19 +41,20 @@ data:
     customServiceConfig: |
       [DEFAULT]
       debug = True
-      enabled_backends = default_backend:rbd
+      enabled_backends = default_backend:s3
 
       [glance_store]
       default_backend = default_backend
 
       [default_backend]
-      rbd_store_ceph_conf = /etc/ceph/ceph.conf
-      store_description = "RBD backend"
-      rbd_store_pool = images
-      rbd_store_user = openstack
+      s3_store_create_bucket_on_put = True
+      s3_store_bucket_url_format = "path"
+      s3_store_large_object_size = 0
     glanceAPIs:
       default:
         replicas: 3
+        customServiceConfigSecrets:
+          - s3glance
 
   keystone:
     customServiceConfig: |
@@ -75,7 +82,7 @@ data:
     customServiceConfig: |
       [DEFAULT]
       vlan_transparent = true
-      service_plugins = qos,ovn-router,trunk,segments,log
+      service_plugins = qos,ovn-router,trunk,segments,log,taas,tapmirror
       agent_down_time = 600
       router_distributed = true
       router_scheduler_driver = neutron.scheduler.l3_agent_scheduler.ChanceScheduler
@@ -104,11 +111,17 @@ data:
       igmp_snooping_enable = true
       [ovn]
       ovn_emit_need_to_frag = false
+      ovs_create_tap = true
       [ml2]
       type_drivers = geneve,vlan,flat,local
       tenant_network_types = vlan,flat
       [ml2_type_vlan]
       network_vlan_ranges = datacentre:1000:2000
+      [service_providers]
+      service_provider = TAAS:TAAS:neutron_taas.services.taas.service_drivers.ovn.taas_ovn.TaasOvnDriver:default
+    ml2MechanismDrivers:
+      - ovn
+      - baremetal
 
   extraMounts:
     - name: v1
@@ -134,8 +147,15 @@ data:
   ironic:
     enabled: true
     rpcTransport: oslo
+    ironicAPI:
+      customServiceConfig: |
+          [DEFAULT]
+          debug = true
     ironicConductors:
       - customServiceConfig: |
+          [DEFAULT]
+          debug = true
+
           [pxe]
           kernel_append_params = console=ttyS0
 
@@ -146,6 +166,9 @@ data:
           inspection_network = provisioning
     ironicInspector:
       customServiceConfig: |
+        [DEFAULT]
+        debug = true
+
         [capabilities]
         boot_mode = true
 
@@ -157,12 +180,14 @@ data:
       cell0:
         cellDatabaseInstance: openstack
         cellDatabaseAccount: nova-cell0
-        cellMessageBusInstance: rabbitmq
+        messagingBus:
+          cluster: rabbitmq
         hasAPIAccess: true
       cell1:
         cellDatabaseInstance: openstack-cell1
         cellDatabaseAccount: nova-cell1
-        cellMessageBusInstance: rabbitmq-cell1
+        messagingBus:
+          cluster: rabbitmq-cell1
         hasAPIAccess: true
         novaComputeTemplates:
           compute-ironic:
@@ -177,6 +202,7 @@ data:
 
   heat:
     enabled: true
+    replicas: 3
 
   telemetry:
     enabled: true

@@ -67,7 +67,7 @@ vas:
         post_stage_run:
           - name: Deploy Ceph
             type: playbook
-            source: "../../playbooks/ceph.yml"
+            source: "../../hooks/playbooks/ceph.yml"
             inventory: "${HOME}/ci-framework-data/artifacts/zuul_inventory.yml"
 
       - name: edpm-post-ceph-nodeset
@@ -90,8 +90,12 @@ vas:
           - >-
             oc -n openstack wait
             osdpns openstack-edpm --for condition=Ready
-            --timeout=40m
+            --timeout=80m
         values:
           - name: edpm-deployment-values-post-ceph
             src_file: values.yaml
         build_output: deployment-post-ceph.yaml
+        post_stage_run:
+          - name: Deploy Loki
+            type: playbook
+            source: "../../hooks/playbooks/deploy-loki-for-ck.yaml"

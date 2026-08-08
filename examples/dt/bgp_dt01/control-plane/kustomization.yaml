@@ -6,10 +6,8 @@ components:
   - ../../../../dt/bgp/
 
 resources:
-  - nncp/values.yaml
+  - networking/nncp/values.yaml
   - service-values.yaml
-  - metallb_bgppeers.yaml
-  - ocp_networks_netattach.yaml
 
 transformers:
   # Set namespace to OpenStack on all namespaced objects without a namespace
@@ -27,43 +25,13 @@ transformers:
         create: true
 
 patches:
-  # Add BGPPeer to BGPAdvertisement
+  # with BGP, ovnController has to be disabled from OCP nodes
   - target:
-      kind: BGPAdvertisement
+      kind: OpenStackControlPlane
+      name: controlplane
     patch: |-
-      - op: add
-        path: /spec/peers/-
-        value: bgp-peer-node-3-0
-      - op: add
-        path: /spec/peers/-
-        value: bgp-peer-node-3-1
-      - op: add
-        path: /spec/peers/-
-        value: bgp-peer-node-4-0
-      - op: add
-        path: /spec/peers/-
-        value: bgp-peer-node-4-1
-      - op: add
-        path: /spec/peers/-
-        value: bgp-peer-node-5-0
-      - op: add
-        path: /spec/peers/-
-        value: bgp-peer-node-5-1
-      - op: add
-        path: /spec/peers/-
-        value: bgp-peer-node-6-0
-  - target:
-      kind: NetworkAttachmentDefinition
-      labelSelector: "osp/net-attach-def-type=bgp"
-    path: ocp_network_template.yaml
-  # All L2Advertisements are removed
-  - target:
-      kind: L2Advertisement
-    patch: |-
-      kind: L2Advertisement
-      metadata:
-        name: .*
-      $patch: delete
+      - op: remove
+        path: /spec/ovn/template/ovnController
 
 replacements:
   # BGP peer IP addresses
@@ -152,18 +120,6 @@ replacements:
           name: bgpnet-worker-3
         fieldPaths:
           - spec.config
-  # disable OCP workers as gateway nodes
-  - source:
-      kind: ConfigMap
-      name: service-values
-      fieldPath: data.ovn.ovnController.external-ids
-    targets:
-      - select:
-          kind: OpenStackControlPlane
-        fieldPaths:
-          - spec.ovn.template.ovnController.external-ids
-        options:
-          create: true
   # configure neutron customServiceConfig
   - source:
       kind: ConfigMap
@@ -174,5 +130,79 @@ replacements:
           kind: OpenStackControlPlane
         fieldPaths:
           - spec.neutron.template.customServiceConfig
+        options:
+          create: true
+
+  # configure octavia nodeSelector
+  - source:
+      kind: ConfigMap
+      name: service-values
+      fieldPath: data.octavia.nodeSelector
+    targets:
+      - select:
+          kind: OpenStackControlPlane
+        fieldPaths:
+          - spec.octavia.template.nodeSelector
+        options:
+          create: true
+
+  # configure designate
+  - source:
+      kind: ConfigMap
+      name: service-values
+      fieldPath: data.designate-redis.replicas
+    targets:
+      - select:
+          kind: OpenStackControlPlane
+        fieldPaths:
+          - spec.redis.templates.designate-redis.replicas
+        options:
+          create: true
+
+  - source:
+      kind: ConfigMap
+      name: service-values
+      fieldPath: data.designate-redis.enabled
+    targets:
+      - select:
+          kind: OpenStackControlPlane
+        fieldPaths:
+          - spec.redis.enabled
+        options:
+          create: true
+
+  - source:
+      kind: ConfigMap
+      name: service-values
+      fieldPath: data.designate.enabled
+    targets:
+      - select:
+          kind: OpenStackControlPlane
+        fieldPaths:
+          - spec.designate.enabled
+        options:
+          create: true
+
+  - source:
+      kind: ConfigMap
+      name: service-values
+      fieldPath: data.designate.bind9Services
+    targets:
+      - select:
+          kind: OpenStackControlPlane
+        fieldPaths:
+          - spec.designate.template.designateBackendbind9.override
+        options:
+          create: true
+
+  - source:
+      kind: ConfigMap
+      name: service-values
+      fieldPath: data.designate.nsRecords
+    targets:
+      - select:
+          kind: OpenStackControlPlane
+        fieldPaths:
+          - spec.designate.template.nsRecords
         options:
           create: true

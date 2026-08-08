@@ -191,6 +191,26 @@ instances:
         network_name: ctlplane
         prefix_length_v4: 24
         skip_nm: false
+      designate:
+        interface_name: enp6s0.24
+        ip_v4: 172.26.0.10
+        mac_addr: '52:54:00:18:b0:f6'
+        mtu: 1500
+        network_name: designate
+        parent_interface: enp6s0
+        skip_nm: false
+        vlan_id: 24
+        prefix_length_v4: 24
+      designateext:
+        interface_name: enp6s0.34
+        ip_v4: 172.34.0.10
+        mac_addr: '52:54:00:18:c0:f6'
+        mtu: 1500
+        network_name: designateext
+        parent_interface: enp6s0
+        skip_nm: false
+        vlan_id: 34
+        prefix_length_v4: 24
       internalapi:
         interface_name: enp6s0.120
         ip_v4: 172.17.0.10
@@ -248,6 +268,26 @@ instances:
         network_name: ctlplane
         prefix_length_v4: 24
         skip_nm: false
+      designate:
+        interface_name: enp6s0.24
+        ip_v4: 172.26.0.11
+        mac_addr: '52:54:00:18:b0:f7'
+        mtu: 1500
+        network_name: designate
+        parent_interface: enp6s0
+        skip_nm: false
+        vlan_id: 24
+        prefix_length_v4: 24
+      designateext:
+        interface_name: enp6s0.34
+        ip_v4: 172.34.0.11
+        mac_addr: '52:54:00:18:c0:f7'
+        mtu: 1500
+        network_name: designateext
+        parent_interface: enp6s0
+        skip_nm: false
+        vlan_id: 34
+        prefix_length_v4: 24
       internalapi:
         interface_name: enp6s0.120
         ip_v4: 172.17.0.11
@@ -305,6 +345,26 @@ instances:
         network_name: ctlplane
         prefix_length_v4: 24
         skip_nm: false
+      designate:
+        interface_name: enp6s0.24
+        ip_v4: 172.26.0.12
+        mac_addr: '52:54:00:18:b0:f8'
+        mtu: 1500
+        network_name: designate
+        parent_interface: enp6s0
+        skip_nm: false
+        vlan_id: 24
+        prefix_length_v4: 24
+      designateext:
+        interface_name: enp6s0.34
+        ip_v4: 172.34.0.12
+        mac_addr: '52:54:00:18:c0:f8'
+        mtu: 1500
+        network_name: designateext
+        parent_interface: enp6s0
+        skip_nm: false
+        vlan_id: 34
+        prefix_length_v4: 24
       internalapi:
         interface_name: enp6s0.120
         ip_v4: 172.17.0.12
@@ -342,6 +402,52 @@ instances:
         interface_name: enp6s0.122
         ip_v4: 172.19.0.12
         mac_addr: "52:54:00:29:56:10"
+        mtu: 1500
+        netmask_v4: 255.255.255.0
+        network_name: tenant
+        parent_interface: enp6s0
+        prefix_length_v4: 24
+        skip_nm: false
+        vlan_id: 122
+  ocp-3:
+    hostname: worker-0
+    name: ocp-3
+    networks:
+      ctlplane:
+        interface_name: enp6s0
+        ip_v4: 192.168.122.20
+        mac_addr: "52:54:02:18:86:bc"
+        mtu: 1500
+        netmask_v4: 255.255.255.0
+        network_name: ctlplane
+        prefix_length_v4: 24
+        skip_nm: false
+      internalapi:
+        interface_name: enp6s0.120
+        ip_v4: 172.17.0.20
+        mac_addr: "52:54:00:04:df:88"
+        mtu: 1500
+        netmask_v4: 255.255.255.0
+        network_name: internalapi
+        parent_interface: enp6s0
+        prefix_length_v4: 24
+        skip_nm: false
+        vlan_id: 120
+      storage:
+        interface_name: enp6s0.121
+        ip_v4: 172.18.0.20
+        mac_addr: "52:54:00:7e:b2:1d"
+        mtu: 1500
+        netmask_v4: 255.255.255.0
+        network_name: storage
+        parent_interface: enp6s0
+        prefix_length_v4: 24
+        skip_nm: false
+        vlan_id: 121
+      tenant:
+        interface_name: enp6s0.122
+        ip_v4: 172.19.0.20
+        mac_addr: "52:54:00:12:d1:e1"
         mtu: 1500
         netmask_v4: 255.255.255.0
         network_name: tenant
@@ -558,6 +664,70 @@ networks:
             start: 192.168.122.100
             start_host: 100
         ipv6_ranges: []
+  designate:
+    dns_v4: []
+    dns_v6: []
+    mtu: 1500
+    network_name: designate
+    network_v4: 172.26.0.0/24
+    search_domain: designate.example.com
+    tools:
+      metallb:
+        ipv4_ranges:
+          - end: 172.26.0.90
+            end_host: 90
+            length: 11
+            start: 172.26.0.80
+            start_host: 80
+            ipv6_ranges: []
+      multus:
+        ipv4_ranges:
+          - end: 172.26.0.70
+            end_host: 70
+            length: 41
+            start: 172.26.0.30
+            start_host: 30
+        ipv6_ranges: []
+      netconfig:
+        ipv4_ranges:
+          - end: 172.26.0.200
+            end_host: 200
+            length: 101
+            start: 172.26.0.100
+        ipv6_ranges: []
+    vlan_id: 24
+  designateext:
+    dns_v4: []
+    dns_v6: []
+    mtu: 1500
+    network_name: designateext
+    network_v4: 172.34.0.0/24
+    search_domain: designateext.example.com
+    tools:
+      metallb:
+        ipv4_ranges:
+          - end: 172.34.0.90
+            end_host: 90
+            length: 11
+            start: 172.34.0.80
+            start_host: 80
+            ipv6_ranges: []
+      multus:
+        ipv4_ranges:
+          - end: 172.34.0.70
+            end_host: 70
+            length: 41
+            start: 172.34.0.30
+            start_host: 30
+            ipv6_ranges: []
+      netconfig:
+        ipv4_ranges:
+          - end: 172.34.0.200
+            end_host: 200
+            length: 101
+            start: 172.34.0.100
+        ipv6_ranges: []
+    vlan_id: 34
   external:
     dns_v4:
       - 10.46.22.128

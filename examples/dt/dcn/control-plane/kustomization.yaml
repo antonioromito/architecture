@@ -6,5 +6,13 @@ components:
   - ../../../../dt/dcn/
 
 resources:
-  - nncp/values.yaml
+  - networking/nncp/values.yaml
   - service-values.yaml
+
+patches:
+  - target:
+      kind: OpenStackControlPlane
+    patch: |-
+      - op: add
+        path: /spec/cinder/template/cinderBackups
+        value: {}

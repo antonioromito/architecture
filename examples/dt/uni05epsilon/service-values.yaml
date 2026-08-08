@@ -8,8 +8,14 @@ metadata:
     config.kubernetes.io/local-config: "true"
 
 data:
+  # --- Fields required by lib/control-plane ---
   preserveJobs: false
+  notificationsBus:
+    cluster: rabbitmq-notifications
+  tls:
+    caBundleSecretName: ""
 
+  # --- Below are VA/DT-specific data ---
   cinderBackup:
     customServiceConfig: |
       [DEFAULT]
@@ -88,7 +94,7 @@ data:
   galera:
     templates:
       openstack-cell2:
-        storageRequest: 5G
+        storageRequest: 5Gi
         secret: osp-secret
         replicas: 3
 
@@ -100,7 +106,6 @@ data:
       [glance_store]
       default_backend = primary
       [primary]
-      rootwrap_config = /etc/glance/rootwrap.conf
       description = NFS based cinder store
       cinder_store_auth_address = {{ .KeystoneInternalURL }}
       cinder_store_user_name = {{ .ServiceUser }}
@@ -128,13 +133,17 @@ data:
         replicas: 3
         type: split
 
+  heat:
+    enabled: true
+
   nova:
     template:
       cellTemplates:
         cell2:
           cellDatabaseAccount: nova-cell2
           cellDatabaseInstance: openstack-cell2
-          cellMessageBusInstance: rabbitmq-cell2
+          messagingBus:
+            cluster: rabbitmq-cell2
           conductorServiceTemplate:
             replicas: 1
           hasAPIAccess: true
@@ -143,9 +152,58 @@ data:
     templates:
       rabbitmq-cell2:
         replicas: 3
-
-  nova-extra-config: |
-    # Additional overrides that can be set in environment-specific cases
+        resources:
+          limits:
+            cpu: "2"
+            memory: 4Gi
+          requests:
+            cpu: "1"
+            memory: 4Gi
+      rabbitmq-notifications:
+        override:
+          service:
+            metadata:
+              annotations:
+                metallb.universe.tf/address-pool: internalapi
+                metallb.universe.tf/loadBalancerIPs: 172.17.0.88
+            spec:
+              type: LoadBalancer
+        replicas: 3
+        resources:
+          limits:
+            cpu: "2"
+            memory: 4Gi
+          requests:
+            cpu: "1"
+            memory: 4Gi
 
   swift:
+    enabled: true
+
+  telemetry:
+    enabled: true
+    metricStorage:
+      enabled: true
+      monitoringStack: null
+      customMonitoringStack:
+        alertmanagerConfig:
+          disabled: true
+        prometheusConfig:
+          enableRemoteWriteReceiver: true
+          persistentVolumeClaim:
+            resources:
+              requests:
+                storage: 20Gi
+          replicas: 1
+          scrapeInterval: 30s
+        resourceSelector:
+          matchLabels:
+            service: metricStorage
+        retention: 24h
+    autoscaling:
+      enabled: true
+    ceilometer:
+      enabled: true
+
+  watcher:
     enabled: true

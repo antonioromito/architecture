@@ -17,7 +17,8 @@ vas:
             kind: Node
             resource_name: worker-3
             state: patched
-        path: examples/dt/pidone/nncp
+        name: nncp-configuration
+        path: examples/dt/pidone/control-plane/networking/nncp
         wait_conditions:
           - >-
             oc -n openstack wait nncp
@@ -29,19 +30,34 @@ vas:
             src_file: values.yaml
         build_output: nncp.yaml
 
-      - path: examples/dt/pidone
+      - name: network-configuration
+        path: examples/dt/pidone/control-plane/networking
+        wait_conditions:
+          - >-
+            oc -n metallb-system wait pod
+            -l app=metallb -l component=speaker
+            --for condition=Ready
+            --timeout=5m
+        values:
+          - name: network-values
+            src_file: nncp/values.yaml
+        build_output: network.yaml
+
+      - name: control-plane
+        path: examples/dt/pidone/control-plane
         wait_conditions:
           - >-
             oc -n openstack wait osctlplane controlplane --for condition=Ready
             --timeout=30m
         values:
           - name: network-values
-            src_file: nncp/values.yaml
+            src_file: networking/nncp/values.yaml
           - name: service-values
             src_file: service-values.yaml
         build_output: control-plane.yaml
 
-      - path: examples/dt/pidone/edpm/nodeset
+      - name: edpm-nodeset
+        path: examples/dt/pidone/edpm/nodeset
         wait_conditions:
           - >-
             oc -n openstack wait openstackdataplanenodeset
@@ -53,7 +69,8 @@ vas:
             src_file: values.yaml
         build_output: nodeset.yaml
 
-      - path: examples/dt/pidone/edpm/deployment
+      - name: edpm-deployment
+        path: examples/dt/pidone/edpm/deployment
         wait_conditions:
           - >-
             oc -n openstack wait openstackdataplanedeployment

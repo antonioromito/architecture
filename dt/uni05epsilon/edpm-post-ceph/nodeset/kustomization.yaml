@@ -18,6 +18,7 @@ transformers:
 
 components:
   - ../../../../lib/control-plane
+  - ../../controlplane-overrides
   - ../../../../lib/dataplane/nodeset
 
 patches:
@@ -212,66 +213,6 @@ replacements:
         options:
           create: true
 
-  - source:
-      kind: ConfigMap
-      name: service-values
-      fieldPath: data.galera.templates.openstack-cell2
-    targets:
-      - select:
-          kind: OpenStackControlPlane
-        fieldPaths:
-          - spec.galera.templates.openstack-cell2
-        options:
-          create: true
-
-  - source:
-      kind: ConfigMap
-      name: network-values
-      fieldPath: data.rabbitmq-cell2.endpoint_annotations
-    targets:
-      - select:
-          kind: OpenStackControlPlane
-        fieldPaths:
-          - spec.rabbitmq.templates.rabbitmq-cell2.override.service.metadata.annotations
-        options:
-          create: true
-
-  - source:
-      kind: ConfigMap
-      name: service-values
-      fieldPath: data.rabbitmq.templates.rabbitmq-cell2.replicas
-    targets:
-      - select:
-          kind: OpenStackControlPlane
-        fieldPaths:
-          - spec.rabbitmq.templates.rabbitmq-cell2.replicas
-        options:
-          create: true
-
-  - source:
-      kind: ConfigMap
-      name: network-values
-      fieldPath: data.lbServiceType
-    targets:
-      - select:
-          kind: OpenStackControlPlane
-        fieldPaths:
-          - spec.rabbitmq.templates.rabbitmq-cell2.override.service.spec.type
-        options:
-          create: true
-
-  - source:
-      kind: ConfigMap
-      name: service-values
-      fieldPath: data.nova.template.cellTemplates.cell2
-    targets:
-      - select:
-          kind: OpenStackControlPlane
-        fieldPaths:
-          - spec.nova.template.cellTemplates.cell2
-        options:
-          create: true
-
   #
   # Dataplane services override
   #
@@ -360,7 +301,7 @@ replacements:
   #
   - source:
       kind: ConfigMap
-      name: service-values
+      name: edpm-nodeset-values-post-ceph
       fieldPath: data.nova-extra-config
     targets:
       - select:
@@ -383,5 +324,82 @@ replacements:
           kind: OpenStackControlPlane
         fieldPaths:
           - spec.swift.enabled
+        options:
+          create: true
+
+  #
+  # Telemetry
+  #
+  - source:
+      kind: ConfigMap
+      name: service-values
+      fieldPath: data.telemetry.enabled
+    targets:
+      - select:
+          kind: OpenStackControlPlane
+        fieldPaths:
+          - spec.telemetry.enabled
+        options:
+          create: true
+  - source:
+      kind: ConfigMap
+      name: service-values
+      fieldPath: data.telemetry.metricStorage
+    targets:
+      - select:
+          kind: OpenStackControlPlane
+        fieldPaths:
+          - spec.telemetry.template.metricStorage
+        options:
+          create: true
+  - source:
+      kind: ConfigMap
+      name: service-values
+      fieldPath: data.telemetry.autoscaling.enabled
+    targets:
+      - select:
+          kind: OpenStackControlPlane
+        fieldPaths:
+          - spec.telemetry.template.autoscaling.enabled
+        options:
+          create: true
+  - source:
+      kind: ConfigMap
+      name: service-values
+      fieldPath: data.telemetry.ceilometer.enabled
+    targets:
+      - select:
+          kind: OpenStackControlPlane
+        fieldPaths:
+          - spec.telemetry.template.ceilometer.enabled
+        options:
+          create: true
+
+  #
+  # Watcher
+  #
+  - source:
+      kind: ConfigMap
+      name: service-values
+      fieldPath: data.watcher.enabled
+    targets:
+      - select:
+          kind: OpenStackControlPlane
+        fieldPaths:
+          - spec.watcher.enabled
+        options:
+          create: true
+  #
+  # Heat (required by Telemetry Autoscaling)
+  #
+  - source:
+      kind: ConfigMap
+      name: service-values
+      fieldPath: data.heat.enabled
+    targets:
+      - select:
+          kind: OpenStackControlPlane
+        fieldPaths:
+          - spec.heat.enabled
         options:
           create: true

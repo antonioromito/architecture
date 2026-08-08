@@ -8,7 +8,14 @@ metadata:
     config.kubernetes.io/local-config: "true"
 
 data:
+  # --- Fields required by lib/control-plane ---
   preserveJobs: false
+  notificationsBus:
+    cluster: rabbitmq
+  tls:
+    caBundleSecretName: ""
+
+  # --- Below are VA/DT-specific data ---
   cinderVolumes:
     ontap-iscsi:
       customServiceConfig: |
@@ -43,7 +50,6 @@ data:
       [glance_store]
       default_backend = default_backend
       [default_backend]
-      rootwrap_config = /etc/glance/rootwrap.conf
       description = Default cinder backend
       cinder_store_auth_address = {{ .KeystoneInternalURL }}
       cinder_store_user_name = {{ .ServiceUser }}
@@ -78,40 +84,46 @@ data:
       customServiceConfig: |
         [controller_worker]
         loadbalancer_topology=ACTIVE_STANDBY
+        volume_driver=volume_cinder_driver
     octaviaHousekeeping:
       networkAttachments:
         - octavia
       customServiceConfig: |
         [controller_worker]
         loadbalancer_topology=ACTIVE_STANDBY
+        volume_driver=volume_cinder_driver
     octaviaHealthManager:
       networkAttachments:
         - octavia
       customServiceConfig: |
         [controller_worker]
         loadbalancer_topology=ACTIVE_STANDBY
+        volume_driver=volume_cinder_driver
     octaviaWorker:
       networkAttachments:
         - octavia
       customServiceConfig: |
         [controller_worker]
         loadbalancer_topology=ACTIVE_STANDBY
+        volume_driver=volume_cinder_driver
 
   ovn:
     ovnController:
       nicMappings:
-        datacentre: ocpbr
+        datacentre: ospbr
         octavia: octbr
 
   neutron:
     customServiceConfig: |
       [DEFAULT]
+      service_plugins = qos,ovn-router,trunk,segments,port_forwarding,log,placement,taas,tapmirror,pvlan
       vlan_transparent = true
       agent_down_time = 600
       router_distributed = true
       router_scheduler_driver = neutron.scheduler.l3_agent_scheduler.ChanceScheduler
       allow_automatic_l3agent_failover = true
       debug = true
+      global_physnet_mtu = 9000
 
       [agent]
       report_interval = 300
@@ -140,8 +152,15 @@ data:
       ovsdb_probe_interval = 60000
       ovn_emit_need_to_frag = true
       ovn_router_indirect_snat = true
+      logical_switch_per_vlan_segment = true
 
       [ml2]
       type_drivers = geneve,vxlan,vlan,flat,local
       tenant_network_types = geneve,flat,vlan
-      path_mtu = 1400
+      path_mtu = 9000
+
+      [ml2_type_vlan]
+      network_vlan_ranges = tenant:1000:2000,datacentre:218:218,seg1:100:100,seg2:101:101
+
+      [service_providers]
+      service_provider = TAAS:TAAS:neutron_taas.services.taas.service_drivers.ovn.taas_ovn.TaasOvnDriver:default

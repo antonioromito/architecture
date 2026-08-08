@@ -6,4 +6,5 @@ components:
   - ../../../dt/uni07eta/edpm
 
 resources:
+  - control-plane/networking/nncp/values.yaml
   - values.yaml

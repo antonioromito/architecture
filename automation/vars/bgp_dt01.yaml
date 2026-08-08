@@ -2,9 +2,8 @@
 vas:
   bgp_dt01:
     stages:
-      -  # stage_0
-        pre_stage_run:
-          - name: Apply taint on worker-3
+      - pre_stage_run:
+          - name: 01 Apply taint on worker-3
             type: cr
             definition:
               spec:
@@ -18,7 +17,7 @@ vas:
             kind: Node
             resource_name: worker-3
             state: patched
-          - name: Disable rp_filters on OCP nodes
+          - name: 02 Disable rp_filters on OCP nodes
             type: cr
             definition:
               spec:
@@ -52,7 +51,8 @@ vas:
             resource_name: openshift-no-reapply-sysctl
             namespace: openshift-cluster-node-tuning-operator
             state: present
-        path: examples/dt/bgp_dt01/control-plane/nncp
+        name: nncp-configuration
+        path: examples/dt/bgp_dt01/control-plane/networking/nncp
         wait_conditions:
           - >-
             oc -n openstack wait nncp
@@ -64,7 +64,19 @@ vas:
             src_file: values.yaml
         build_output: nncp.yaml
 
-      -  # stage_1
+      - name: networking
+        path: examples/dt/bgp_dt01/control-plane/networking
+        wait_conditions:
+          - >-
+            oc -n metallb-system wait pod
+            -l app=metallb -l component=speaker
+            --for condition=Ready
+        values:
+          - name: network-values
+            src_file: nncp/values.yaml
+        build_output: networking.yaml
+
+      - name: control-plane
         path: examples/dt/bgp_dt01/control-plane
         wait_conditions:
           - >-
@@ -74,7 +86,7 @@ vas:
             --timeout=30m
         values:
           - name: network-values
-            src_file: nncp/values.yaml
+            src_file: networking/nncp/values.yaml
           - name: service-values
             src_file: service-values.yaml
         build_output: control-plane.yaml
@@ -89,7 +101,7 @@ vas:
             namespace: openstack
             state: present
 
-      -  # stage_2
+      - name: edpm-computes-r0-nodeset
         path: examples/dt/bgp_dt01/edpm/computes/r0
         wait_conditions:
           - >-
@@ -102,7 +114,7 @@ vas:
             src_file: values.yaml
         build_output: edpm-r0-compute-nodeset.yaml
 
-      -  # stage_3
+      - name: edpm-computes-r1-nodeset
         path: examples/dt/bgp_dt01/edpm/computes/r1
         wait_conditions:
           - >-
@@ -115,7 +127,7 @@ vas:
             src_file: values.yaml
         build_output: edpm-r1-compute-nodeset.yaml
 
-      -  # stage_4
+      - name: edpm-computes-r2-nodeset
         path: examples/dt/bgp_dt01/edpm/computes/r2
         wait_conditions:
           - >-
@@ -128,7 +140,7 @@ vas:
             src_file: values.yaml
         build_output: edpm-r2-compute-nodeset.yaml
 
-      -  # stage_5
+      - name: edpm-networkers-r0-nodeset
         path: examples/dt/bgp_dt01/edpm/networkers/r0
         wait_conditions:
           - >-
@@ -141,7 +153,7 @@ vas:
             src_file: values.yaml
         build_output: edpm-r0-networker-nodeset.yaml
 
-      -  # stage_6
+      - name: edpm-networkers-r1-nodeset
         path: examples/dt/bgp_dt01/edpm/networkers/r1
         wait_conditions:
           - >-
@@ -154,7 +166,7 @@ vas:
             src_file: values.yaml
         build_output: edpm-r1-networker-nodeset.yaml
 
-      -  # stage_7
+      - name: edpm-networkers-r2-nodeset
         path: examples/dt/bgp_dt01/edpm/networkers/r2
         wait_conditions:
           - >-
@@ -167,7 +179,7 @@ vas:
             src_file: values.yaml
         build_output: edpm-r2-networker-nodeset.yaml
 
-      -  # stage_8
+      - name: edpm-deployment
         path: examples/dt/bgp_dt01/edpm/deployment
         wait_conditions:
           - >-
@@ -182,6 +194,7 @@ vas:
         post_stage_run:
           - name: Wait until computes are ready
             type: playbook
-            source: "../../playbooks/bgp-l3-computes-ready.yml"
+            source: "nova_wait_for_compute_service.yml"
             extra_vars:
-              num_computes: 3
+              _number_of_computes: 3
+              _cell_conductor: nova-cell0-conductor-0
